@@ -1,3 +1,16 @@
+-- Keep loadfile private to this script and its modules.
+local loadfile, compileNext = loadfile, function() end
+if system.compile and os.stat then
+  loadfile, compileNext = assert(loadfile("bytecode.lua"))("SCRIPTS:/ethos-heli-training/")
+end
+local function withCompiler(wakeup)
+  if not wakeup then return end
+  return function(...)
+    compileNext()
+    return wakeup(...)
+  end
+end
+
 local APP_NAME = "Heli Training"
 local DEBUG_EVENTS = false
 local DEBUG_GC = true
@@ -587,7 +600,7 @@ local function init()
         name = APP_NAME,
         icon = loadToolIcon(),
         create = app.create,
-        wakeup = app.wakeup,
+        wakeup = withCompiler(app.wakeup),
         event = app.event,
         paint = app.paint,
         close = app.close
